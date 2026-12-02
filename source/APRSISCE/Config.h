@@ -1056,6 +1056,7 @@ typedef struct CONFIG_INFO_S
 
 		BOOL LabelNWS;		/* TRUE to label NWS */
 		BOOL LabelWeather;	/* TRUE to label weather */
+		BOOL ShowMyObjects;
 		BOOL LabelOverlap;	/* TRUE to allow labels to overlap */
 		struct
 		{	BOOL Beaconed;	/* TRUE to show Beaconed speed */

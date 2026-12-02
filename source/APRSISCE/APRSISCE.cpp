@@ -1068,7 +1068,6 @@ typedef struct CLIENT_INFO_S
 	BOOL viewMicE[32];	/* This must be larger or equal to ARRAYSIZE(MicEActions) in config.c */
 	BOOL viewSymbols[MAX_SYMBOL_INDEX+1];
 	BOOL viewPlatforms[PLATFORM_MAX+1];
-	BOOL ShowMyObjects;
 
 #ifdef OLD_WAY
 	BOOL ShowPaths;
@@ -36589,25 +36588,29 @@ if (!cInfo->ts->SomeMissing)
 	}
 }
 #endif
-/*
-	Put my objects on the screen
-*/
-#define BROKEN
-#ifdef BROKEN
-#undef BROKEN
-			if (cInfo->ShowMyObjects)
-			for (s=0; s<ActiveConfig.Objects.Count; s++)
-			{	OBJECT_CONFIG_INFO_S *Obj = &ActiveConfig.Objects.Obj[s];
-				int Percent = 100;
-
-				{	POINT pt;
-					GetScreenPoint(cInfo, prcWin, DispHeading, Obj->Latitude, Obj->Longitude, &pt, TRUE);
-					ScaleSymbol2(hwnd, hdc, hMemDC, prcWin, 
-							SymbolInt(Obj->Symbol.Table,Obj->Symbol.Symbol),
-							pt.x, pt.y, cInfo->Scale, Percent, &rcTemp);
-				}
-			}
-#endif
+/* Preview configured objects, including those with transmission disabled. */
+            if (ActiveConfig.View.ShowMyObjects)
+            for (s=0; s<ActiveConfig.Objects.Count; s++)
+            {
+                OBJECT_CONFIG_INFO_S *Obj = &ActiveConfig.Objects.Obj[s];
+                POINT pt;
+                if (!GetScreenPoint(cInfo, prcWin, DispHeading, Obj->Latitude, Obj->Longitude, &pt, TRUE))
+                    continue;
+                ScaleSymbol2(hwnd, hdc, hMemDC, prcWin, SymbolInt(Obj->Symbol.Table,Obj->Symbol.Symbol),
+                             pt.x, pt.y, cInfo->Scale, 100, &rcTemp);
+                if (ActiveConfig.View.Callsign && !ActiveConfig.View.CallsignNotMine && Obj->Name[0])
+                {
+                    RECT label = {rcTemp.right+1, rcTemp.top, rcTemp.right+1, rcTemp.top};
+                    DrawTextA(hdc, Obj->Name, -1, &label, DT_SINGLELINE | DT_NOPREFIX | DT_CALCRECT);
+                    if (ActiveConfig.View.LabelOverlap || !RectInRegion(rgnLabels, &label))
+                    {
+                        DrawTextA(hdc, Obj->Name, -1, &label, DT_SINGLELINE | DT_NOPREFIX);
+                        HRGN region = CreateRectRgnIndirect(&label);
+                        CombineRgn(rgnLabels, rgnLabels, region, RGN_OR);
+                        DeleteObject(region);
+                    }
+                }
+            }
 
 /*
 	Put my overlay objects on the screen
@@ -44156,7 +44159,7 @@ static struct
 		CheckMenuItem (hmenu, ID_LOG_GENERAL, (ActiveConfig.Enables.DebugGeneral?MF_CHECKED:MF_UNCHECKED));
 		CheckMenuItem (hmenu, ID_LOG_STARTUP, (ActiveConfig.Enables.DebugStartup?MF_CHECKED:MF_UNCHECKED));
 
-		CheckMenuItem (hmenu, ID_OBJECTS_SHOW, cInfo->ShowMyObjects?MF_CHECKED:MF_UNCHECKED);
+		CheckMenuItem (hmenu, ID_OBJECTS_SHOW, ActiveConfig.View.ShowMyObjects?MF_CHECKED:MF_UNCHECKED);
 
 		CheckMenuItem (hmenu, ID_AUTOSAVE_GPX, ActiveConfig.Enables.AutoSaveGPX?MF_CHECKED:MF_UNCHECKED);
 		CheckMenuItem (hmenu, ID_BULLETINS_NOTIFY_NEW, ActiveConfig.Enables.NotifyOnNewBulletin?MF_CHECKED:MF_UNCHECKED);
@@ -46647,7 +46650,7 @@ static _CrtMemState statePrevious = {0};
 		}
 
 		case ID_OBJECTS_SHOW:
-		{	cInfo->ShowMyObjects = !cInfo->ShowMyObjects;
+		{	ActiveConfig.View.ShowMyObjects = !ActiveConfig.View.ShowMyObjects;
 			InvalidateCircle(hwnd, TRUE, TRUE);
 			break;
 		}

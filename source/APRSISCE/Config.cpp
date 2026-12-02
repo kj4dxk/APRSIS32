@@ -2210,6 +2210,7 @@ OSM CloudMade NoNames style 	http://tile.cloudmade.com/<YOUR CLOUDMADE API KEY>/
 	RegisterConfigurationBool("View.DF.Enabled", &pConfig->View.DF.Enabled, TRUE);
 	RegisterConfigurationULong("View.DF.Opacity", &pConfig->View.DF.Opacity, 5, 0, 100);
 
+	RegisterConfigurationBool("View.ShowMyObjects", &pConfig->View.ShowMyObjects, FALSE);
 	RegisterConfigurationBool("View.LabelOverlap", &pConfig->View.LabelOverlap, FALSE);
 	RegisterConfigurationBool("View.NWS.Labels", &pConfig->View.LabelNWS, FALSE);
 	RegisterConfigurationBool("View.Weather", &pConfig->View.LabelWeather, FALSE);

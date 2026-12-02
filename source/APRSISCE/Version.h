@@ -1,12 +1,12 @@
 #pragma once
 //	Hopefully leading zeros don't change to octal!
 #define VERSION_MAJOR 2026
-#define VERSION_MINOR 11
-#define VERSION_REVISION 26
-#define VERSION_HOUR 15
-#define VERSION_MINUTE 03
-#define VERSION_BUILD 1503
-#define VERSION_BUILD_NUMBER 1503
+#define VERSION_MINOR 12
+#define VERSION_REVISION 2
+#define VERSION_HOUR 09
+#define VERSION_MINUTE 36
+#define VERSION_BUILD 0936
+#define VERSION_BUILD_NUMBER 936
 
 // Strange thing is the *100 is completely ignored!
 //#define VERSION_BUILD (VERSION_HOUR*100)+VERSION_MINUTE
