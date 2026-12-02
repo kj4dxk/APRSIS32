@@ -1572,7 +1572,8 @@ TraceLogThread("OSM", FALSE, "OSMGetXYPos:%.4lf (%.4lf %.4lf) %.4lf (%.4lf %.4lf
 		pt->y = top + yo;
 	}
 
-	return FALSE;
+	/* A tile may be missing while its station is still on screen. */
+	return Visibility && PtInRect(&ts->rcWin, *pt);
 }
 
 
@@ -1660,7 +1661,7 @@ TraceLogThread("OSM", FALSE, "OSMGetXYPos:%.4lf (%.4lf %.4lf) %.4lf (%.4lf %.4lf
 		pt->y = top + yo;
 	}
 
-	return Visible;
+	return Visible || (Visibility && PtInRect(&ts->rcWin, *pt));
 }
 
 #ifdef OBSOLETE
