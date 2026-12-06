@@ -1859,21 +1859,12 @@ static unsigned long long GetHashMask(char* Name, char* StationID = NULL, char* 
 	{
 		if (HashCount >= ARRAYSIZE(Hashs))
 		{
-			TraceLogThread("Hash", FALSE, "%ld/%ld Hashs Active, NOT Recording %.*s for %s",
+			TraceLogThread("Hash", FALSE, "%ld/%ld hashtags active, skipping %s for %s",
 				(long)HashCount, (long)ARRAYSIZE(Hashs),
 				Name, StationID);
 			return 0;
 		}
 		i = HashCount++;
-		if (HashCount == ARRAYSIZE(Hashs))
-		{
-			char* Buffer = (char*)malloc(80);
-			StringCbPrintfA(Buffer, 80, "Warning: %ld/%ld Hashs Defined",
-				(long)HashCount, (long)ARRAYSIZE(Hashs));
-			QueueInternalMessage(Buffer, TRUE);
-			TraceLogThread("Shriek", TRUE, "Warning: %ld/%ld Hashs Defined",
-				(long)HashCount, (long)ARRAYSIZE(Hashs));
-		}
 	}
 	else
 	{
