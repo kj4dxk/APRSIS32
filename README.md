@@ -1,8 +1,8 @@
 # APRSISCE/32 manual
 
-**APRSIS32 2026.11.22.0813 for Windows**
+**Latest APRSIS32 for Windows**
 
-[Download APRSIS32.exe](https://github.com/kj4dxk/APRSIS32/releases/download/2026.11.22.0813/APRSIS32.exe) · [Release notes](https://github.com/kj4dxk/APRSIS32/releases/tag/2026.11.22.0813)
+[Download APRSIS32.exe](https://github.com/kj4dxk/APRSIS32/releases/latest/download/APRSIS32.exe) · [Release notes](https://github.com/kj4dxk/APRSIS32/releases/latest)
 
 ## In memory of Lynn Deffenbaugh, KJ4ERJ SK
 

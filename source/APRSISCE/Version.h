@@ -2,11 +2,11 @@
 //	Hopefully leading zeros don't change to octal!
 #define VERSION_MAJOR 2026
 #define VERSION_MINOR 12
-#define VERSION_REVISION 2
-#define VERSION_HOUR 09
-#define VERSION_MINUTE 52
-#define VERSION_BUILD 0952
-#define VERSION_BUILD_NUMBER 952
+#define VERSION_REVISION 6
+#define VERSION_HOUR 18
+#define VERSION_MINUTE 48
+#define VERSION_BUILD 1848
+#define VERSION_BUILD_NUMBER 1848
 
 // Strange thing is the *100 is completely ignored!
 //#define VERSION_BUILD (VERSION_HOUR*100)+VERSION_MINUTE
