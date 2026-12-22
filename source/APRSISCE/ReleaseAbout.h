@@ -2,10 +2,19 @@
 #include <string>
 #pragma comment(lib, "winhttp.lib")
 
+// Resource version components are numeric. GitHub release tags have fixed-width fields.
+static std::string InstalledReleaseTag()
+{
+    char tag[32]={0};
+    StringCchPrintfA(tag,ARRAYSIZE(tag),"%04u.%02u.%02u.%04u",VER_FILE_VERSION);
+    return tag;
+}
+
 struct ReleaseAboutResult {
     HANDLE finished;
     volatile LONG references;
     std::string status;
+    bool available=false;
 };
 
 static void ReleaseAboutDone(ReleaseAboutResult *result)
@@ -54,7 +63,11 @@ static DWORD WINAPI ReadLatestRelease(void *context)
             bool valid=true;
             for (size_t i=0;i<tag.size();i++)
                 valid=valid && ((i==4 || i==7 || i==10) ? tag[i]=='.' : tag[i]>='0' && tag[i]<='9');
-            if (valid) result->status=(tag>VER_FILE_VERSION_STR ? "Update available on GitHub: " : "Latest stable on GitHub: ")+tag;
+            if (valid) {
+                result->available=tag>InstalledReleaseTag();
+                result->status=result->available ? tag+" available. Select Install and restart to update." :
+                    (tag==InstalledReleaseTag() ? "Up to date: "+tag : "Installed build is newer than "+tag+".");
+            }
         }
     }
     SetEvent(result->finished);
@@ -90,7 +103,7 @@ static HANDLE StartReleaseUpdate(WCHAR *stage)
     if (FAILED(StringCchPrintfW(powershell,MAX_PATH,L"%s\\WindowsPowerShell\\v1.0\\powershell.exe",system)) ||
         FAILED(StringCchPrintfW(command,ARRAYSIZE(command),
         L"\"%s\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"%s\" -Target \"%s\" -Installed %S -ParentId %lu",
-        powershell,script,target,VER_FILE_VERSION_STR,GetCurrentProcessId()))) return NULL;
+        powershell,script,target,InstalledReleaseTag().c_str(),GetCurrentProcessId()))) return NULL;
     STARTUPINFOW startup={sizeof(startup)};
     PROCESS_INFORMATION process={0};
     if (!CreateProcessW(powershell,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&process)) return NULL;
@@ -117,12 +130,14 @@ static INT_PTR CALLBACK ReleaseAboutProc(HWND dialog,UINT message,WPARAM command
         SetWindowLongPtr(dialog,DWLP_USER,(LONG_PTR)state);
         SetWindowText(dialog,TEXT("About APRSIS32"));
         struct Control { LPCWSTR type; LPCWSTR text; int id,x,y,w,h; DWORD style; };
+        WCHAR installed[64];
+        StringCchPrintfW(installed,ARRAYSIZE(installed),L"Installed: %S",InstalledReleaseTag().c_str());
         const Control controls[]={
             {L"STATIC",L"APRSIS32 by Lynn W. Deffenbaugh, KJ4ERJ",0,8,8,232,10,0},
-            {L"STATIC",TEXT("Installed: ") TEXT(VER_FILE_VERSION_STR),0,8,22,232,10,0},
+            {L"STATIC",installed,0,8,22,232,10,0},
             {L"STATIC",state->online?L"Checking GitHub...":L"Internet access is disabled.",StatusId,8,36,232,24,0},
-            {L"BUTTON",L"GitHub Releases",ReleasesId,8,63,89,15,WS_TABSTOP},
-            {L"BUTTON",L"Update",UpdateId,130,63,52,15,WS_TABSTOP},
+            {L"BUTTON",L"GitHub (manual)",ReleasesId,105,63,80,15,WS_TABSTOP},
+            {L"BUTTON",L"Install and restart",UpdateId,8,63,94,15,WS_TABSTOP},
             {L"BUTTON",L"Close",IDCANCEL,190,63,49,15,WS_TABSTOP|BS_DEFPUSHBUTTON}
         };
         for (unsigned i=0;i<ARRAYSIZE(controls);i++) {
@@ -180,12 +195,12 @@ static INT_PTR CALLBACK ReleaseAboutProc(HWND dialog,UINT message,WPARAM command
         if (state && state->result && WaitForSingleObject(state->result->finished,0)==WAIT_OBJECT_0) {
             KillTimer(dialog,1);
             SetDlgItemTextA(dialog,StatusId,state->result->status.c_str());
-            EnableWindow(GetDlgItem(dialog,UpdateId),state->result->status.find("Update available")==0);
+            EnableWindow(GetDlgItem(dialog,UpdateId),state->result->available);
         }
         return TRUE;
     case WM_COMMAND:
         if (LOWORD(command)==UpdateId && state && !state->updater &&
-            state->result && state->result->status.find("Update available")==0) {
+            state->result && state->result->available) {
             state->updater=StartReleaseUpdate(state->stage);
             if (state->updater) {
                 EnableWindow(GetDlgItem(dialog,UpdateId),FALSE);

@@ -18,7 +18,7 @@ try {
     $release = Invoke-RestMethod -UseBasicParsing -Uri 'https://api.github.com/repos/kj4dxk/APRSIS32/releases/latest' -TimeoutSec 15
     $version = [string]$release.tag_name
     if ($release.draft -or $release.prerelease -or $version -notmatch '^\d{4}\.\d{2}\.\d{2}\.\d{4}$' -or
-        [string]::CompareOrdinal($version,$Installed) -le 0) { throw 'No newer stable release is available.' }
+        [version]$version -le [version]$Installed) { throw 'No newer stable release is available.' }
     $asset = @($release.assets | Where-Object name -ceq 'APRSIS32.exe')
     $url = "https://github.com/kj4dxk/APRSIS32/releases/download/$version/APRSIS32.exe"
     if ($asset.Count -ne 1 -or $asset[0].browser_download_url -cne $url -or
