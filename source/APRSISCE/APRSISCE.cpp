@@ -147,6 +147,7 @@ static void CalculateCPU(float *pKernelT, float *pUserT, float *pKernelD, float 
 #define MAX_SNR 40.0
 
 #define RFPORT_INTERNAL 1111
+#include "ScrollerInput.h"
 #define APRSISWP 8765
 
 #ifdef MONITOR_PHONE
@@ -18589,14 +18590,17 @@ Start = DebugTimer("AprsLogPacket","PacketLog",Start,&msMax,&msLast, hwnd);
 		}
 	}
 
+	const bool scrollInput = ScrollerAcceptsInput(ActiveConfig.Scroller.ShowAll,
+		ActiveConfig.Scroller.RFOnly, ActiveConfig.Scroller.NoInternals,
+		FromRF, RfPort == RFPORT_INTERNAL, NoPopups);
 	if (!parse_full_aprs(InBuf, APRS) || !APRS->srcCall[0])
 	{	char *e = strchr(InBuf,'>');
 Start = DebugTimer("AprsLogPacket","NoParse",Start,&msMax,&msLast, hwnd);
 TraceLog("NoParse", FALSE, hwnd, "%s %s\n", APRS?(APRS->ParseError?APRS->ParseError:"*UNKNOWN*"):"*NULL*", safebuf);
 		if (e)
 		{	*e = 0;
-			if (ActiveConfig.Scroller.ShowAll
-			|| !ActiveConfig.Scroller.HideNoParse)
+			if (scrollInput && (ActiveConfig.Scroller.ShowAll
+			|| !ActiveConfig.Scroller.HideNoParse))
 			if (strncmp(Stations[0].Owner, InBuf, sizeof(Stations[0].Owner)))
 			{	int s1 = PacketScrollerSize-1;	/* Size minus 1 */
 				memmove(&Stations[1], &Stations[0], sizeof(Stations[0])*s1);
@@ -18863,13 +18867,7 @@ Start = DebugTimer("AprsLogPacket","Dupes",Start,&msMax,&msLast, hwnd);
 	Now copy into the scrolling station buffer if allowed
 */
 		st = -1;	/* Establish a default */
-		if (!NoPopups)	/* Don't scroll recoveries */
-		if (ActiveConfig.Scroller.ShowAll
-		|| !ActiveConfig.Scroller.NoInternals
-		|| RfPort != RFPORT_INTERNAL)
-		if (ActiveConfig.Scroller.ShowAll
-		|| !ActiveConfig.Scroller.RFOnly
-		|| FromRF)
+		if (scrollInput)
 		if (ActiveConfig.Scroller.ShowAll
 		|| !ActiveConfig.Scroller.NotME
 		|| strncmp(APRS->srcCall, CALLSIGN, sizeof(APRS->srcCall)))

@@ -22,7 +22,7 @@ The following settings govern which packets are added to the scrolling packet lo
 
 **Not Mine** - Hides packets from the same base callsign, regardless of -SSID.
 
-**RF Only** - Shows ONLY packets received from RF Ports (handy for IGates, boring on an APRS-IS-only instance)
+**RF Only** - Shows packets received on RF ports, including third-party packets marked with `#`. A gateway can retransmit an Internet station on RF. The station need not own a radio. A `TCPIP` path describes Internet involvement. Check the raw packet and receiving port to identify the local reception. APRS-IS input stays hidden even if parsing fails.
 
 **Show All** - Forces ALL packets to be added to the scroller. Handy to set your preferences and toggle to ALL sometimes.
 
